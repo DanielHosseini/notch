@@ -73,10 +73,12 @@ final class Store: ObservableObject {
         if let t = j["transcript_path"] as? String { s.transcript = t }
         s.updated = Date()
         var answerNow = true
+        // A session first heard of mid-flight starts idle; prompt and tool events below mark it
+        // working. Otherwise a stray event (subagent, background summary) leaves a row spinning.
+        if isNew { s.phase = .done }
 
         switch name {
-        case "SessionStart":
-            if isNew { s.phase = .done } // idle until the first prompt, not "working"
+        case "SessionStart": break
         case "SessionEnd":
             approvals.filter { $0.session == sid }.forEach(pass)
             sessions[sid] = nil
