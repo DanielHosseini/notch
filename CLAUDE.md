@@ -1,6 +1,6 @@
 # Notch
 
-A macOS app that shows Claude Code sessions in the MacBook notch. It lists every session, lets you approve or deny tool requests, answer questions, review plans, jump to a session's terminal, and see plan limits and token history.
+A macOS app that shows Claude Code sessions in the MacBook notch. It lists every session, flags questions waiting in the terminal, lets you approve or deny tool requests, review plans and jump to a session's terminal, and shows plan limits and token history.
 
 Native Swift (SwiftUI + AppKit), built with SwiftPM. No Xcode project, no third-party dependencies.
 
@@ -48,7 +48,7 @@ curl -s localhost:47475/event -d '{"session_id":"a","hook_event_name":"UserPromp
 ## Rules
 
 - **Fail open.** If the app is down, slow, or confused, Claude Code must carry on as if the hooks weren't there. Never block a hook without a way out (the card's "In terminal" button, the hook timeout, or the connection closing).
-- **Hidden notch never holds a request.** When the notch is hidden, reply to PermissionRequest and AskUserQuestion immediately with an empty body.
+- **Hidden notch never holds a request.** When the notch is hidden, reply to PermissionRequest immediately with an empty body.
 - **`~/.claude/settings.json` is the user's file.** Only `install.sh` edits it, and it backs it up first. Agents in auto mode are blocked from editing it; ask the user to run `./install.sh`.
 - **Keep the main thread light.** Git calls and transcript scans run on background queues.
 - **No idle work.** Nothing may tick or animate while nothing is happening: hover runs on mouse events and looping animations check the `live` environment value. Anything that loops in the closed notch must be a Core Animation layer (`UI/Ambient.swift`), not a SwiftUI repeating animation. Measure with `top -pid` on a release build after changes.

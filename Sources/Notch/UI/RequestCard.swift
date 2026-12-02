@@ -1,20 +1,16 @@
 import SwiftUI
 
 // One card per open request. Permission: Deny / Approve. Plan: the plan text, Keep planning / Approve.
-// Question: the options as buttons; a single single-choice question sends on click.
 // Everything shown comes from `a.input`, the exact input an Approve sends back, passed through `revealed`.
 struct RequestCard: View {
     let a: Approval
     @ObservedObject var store: Store
     let project: String
-    @State private var picked: [String: [String]] = [:]
     // When the card appeared, moved, or the panel opened. Clicks in the next moment are ignored, so a card
     // that slides up when the one above it goes (or appears under the pointer) can't take a click aimed elsewhere.
     @State private var shownAt = Date()
     var slot: Int? { store.approvals.firstIndex { $0.id == a.id } }
     var settled: Bool { Date().timeIntervalSince(shownAt) > 0.6 }
-
-    var questions: [[String: Any]] { a.input["questions"] as? [[String: Any]] ?? [] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -29,7 +25,7 @@ struct RequestCard: View {
                 HStack(spacing: 6) {
                     inTerminal
                     Spacer()
-                    if a.kind != .question { Button(a.kind == .plan ? "Keep planning" : "Deny") { store.decide(a, allow: false) }.buttonStyle(Pill()) }
+                    Button(a.kind == .plan ? "Keep planning" : "Deny") { store.decide(a, allow: false) }.buttonStyle(Pill())
                 }
             } else {
             switch a.kind {
@@ -77,15 +73,6 @@ struct RequestCard: View {
                 .padding(8)
                 .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.06)))
                 buttons(deny: "Keep planning")
-            case .question:
-                ForEach(questions.indices, id: \.self) { i in question(questions[i]) }
-                HStack(spacing: 6) {
-                    inTerminal
-                    Spacer()
-                    if !sendsOnClick {
-                        Button("Send") { if settled { send() } }.buttonStyle(Pill(primary: true)).disabled(!complete).opacity(complete ? 1 : 0.4)
-                    }
-                }
             }
             }
         }
@@ -125,49 +112,6 @@ struct RequestCard: View {
             Spacer()
             Button(deny) { store.decide(a, allow: false) }.buttonStyle(Pill())
             Button("Approve") { if settled { store.decide(a, allow: true) } }.buttonStyle(Pill(primary: true))
-        }
-    }
-
-    var sendsOnClick: Bool { questions.count == 1 && !(questions[0]["multiSelect"] as? Bool ?? false) }
-    var complete: Bool { questions.allSatisfy { !(picked[$0["question"] as? String ?? ""] ?? []).isEmpty } }
-
-    func send() {
-        var answers: [String: String] = [:]
-        for (q, labels) in picked { answers[q] = labels.joined(separator: ", ") }
-        store.answer(a, answers)
-    }
-
-    func question(_ q: [String: Any]) -> some View {
-        let text = q["question"] as? String ?? ""
-        let multi = q["multiSelect"] as? Bool ?? false
-        let options = q["options"] as? [[String: Any]] ?? []
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(revealed(text)).font(.system(size: 12, weight: .medium)).fixedSize(horizontal: false, vertical: true)
-            ForEach(options.indices, id: \.self) { i in
-                let label = options[i]["label"] as? String ?? ""
-                let on = picked[text, default: []].contains(label)
-                Button {
-                    guard settled else { return }
-                    if multi {
-                        if on { picked[text]?.removeAll { $0 == label } } else { picked[text, default: []].append(label) }
-                    } else {
-                        picked[text] = [label]
-                        if sendsOnClick { send() }
-                    }
-                } label: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(revealed(label)).font(.system(size: 11, weight: .semibold))
-                        if let d = options[i]["description"] as? String {
-                            Text(revealed(d)).font(.system(size: 10)).foregroundStyle(.white.opacity(0.5)).lineLimit(2)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 8).padding(.vertical, 6)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(on ? 0.2 : 0.06)))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
         }
     }
 }

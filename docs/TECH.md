@@ -30,13 +30,13 @@ HTTP hooks POST the hook's JSON with no process spawned per event. If the app is
 Two kinds of entry:
 
 - **Fast** (`/event`, timeout 3 s): every event. The app answers immediately, so a hung app can delay a tool call by at most 3 s.
-- **Hold** (`/event?hold=1`, timeout 600 s): `PermissionRequest`, and a second `PreToolUse` entry matched to `AskUserQuestion`. Only these may be kept open until the user clicks. `AskUserQuestion` reaches the app twice (fast and hold); the fast copy is ignored.
+- **Hold** (`/event?hold=1`, timeout 600 s): `PermissionRequest`. Only it may be kept open until the user clicks. `AskUserQuestion` is not held: it arrives on the fast `PreToolUse` entry, marks the row waiting (with the question text) and pings, and is answered at once so the terminal shows the question straight away. Its `PostToolUse` sets the row back to working.
 
 | Event | Matcher | What the app does |
 |---|---|---|
 | `SessionStart` / `SessionEnd` | `*` | Create / remove the session. SessionEnd also releases any held requests. |
 | `UserPromptSubmit` | | Task = prompt, phase = working, activity = "Thinking…". |
-| `PreToolUse` | `*` (fast), `AskUserQuestion` (hold) | Activity line ("Editing x.swift"). On the hold entry, `AskUserQuestion` shows a question card. |
+| `PreToolUse` | `*` (fast) | Activity line ("Editing x.swift"). `AskUserQuestion` marks the row waiting; the question itself stays in the terminal. |
 | `PostToolUse(Failure)` | `*` | Back to "Thinking…". Returns early when nothing changed (hot path). |
 | `PermissionRequest` | `*` (hold) | Approval card (`ExitPlanMode` shows the plan). |
 | `Stop` | `*` | Phase = done, unseen mark, sound. |
@@ -46,7 +46,6 @@ Held connections are answered by a click:
 
 - Permission allow: `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow","updatedInput":<tool_input>}}}`. `ExitPlanMode` ignores an allow without `updatedInput`, so it is always sent.
 - Permission deny: same shape with `"behavior":"deny","message":"…"`.
-- Question answer: `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","updatedInput":{…tool_input, "answers":{"<question text>":"<label>"}}}}`. Multi-select labels are joined with `", "`. This matches what Claude Code records when you answer in the terminal; whether it skips the terminal prompt is not yet verified.
 - "In terminal" / hidden notch / unknown: empty 200 body, meaning no decision, so Claude Code shows its own prompt.
 
 If the hook side hangs up first (timeout, answered in the terminal, session killed), the server notices the closed connection and drops the card. The row stays "waiting" until the next event, because the terminal is now the one asking. Only an answer from the notch flips it back to working.
@@ -170,5 +169,4 @@ iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
 - Reinstalling turns "Open at Login" back on.
 - Any local process can post fake sessions and cards (there is no shared secret). A fake card's Approve only answers the attacker's own connection.
 - Sessions started before the app launched appear on their next event.
-- Free-text "Other" answers to questions are not supported in the notch; use "In terminal".
 - Token history shows tokens, not cost.

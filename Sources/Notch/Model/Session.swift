@@ -32,7 +32,7 @@ struct Session: Identifiable, Codable {
 }
 
 struct Approval: Identifiable {
-    enum Kind { case permission, plan, question }
+    enum Kind { case permission, plan }
     let id = UUID()
     let session: String
     let kind: Kind
@@ -72,7 +72,7 @@ struct Approval: Identifiable {
     // Bigger than this can't be reviewed on a card (and would stall layout): only Deny / In terminal.
     static let maxReview = 200_000
 
-    var waitingText: String { kind == .question ? summary : kind == .plan ? "Plan ready for review" : "Wants to run \(tool)" }
+    var waitingText: String { kind == .plan ? "Plan ready for review" : "Wants to run \(tool)" }
 }
 
 struct Limit: Equatable { var pct: Double; var resets: Date? }

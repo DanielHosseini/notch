@@ -30,7 +30,7 @@ Primary button: white pill, black text. Secondary: white-12% pill, white text.
 
 ## Type
 
-System font (SF Pro). Sizes: 11 pt body, 12 pt for project names and question text, 13 pt rounded semibold for the header title, 10 pt for limits and option descriptions, 26 pt rounded semibold for the token total. **All numbers use SF Pro Rounded with tabular (monospaced) digits** so they read friendly and don't jitter. Command and diff text are monospaced (11 / 10.5 pt).
+System font (SF Pro). Sizes: 11 pt body, 12 pt for project names and question text, 13 pt rounded semibold for the header title, 10 pt for limits, 26 pt rounded semibold for the token total. **All numbers use SF Pro Rounded with tabular (monospaced) digits** so they read friendly and don't jitter. Command and diff text are monospaced (11 / 10.5 pt).
 
 ## Shape
 
@@ -67,7 +67,6 @@ Status marks: green spinner = working, pulsing coral dot = waiting, white check 
 - Permission, Bash: the command with light syntax coloring (command names bold white, flags dim, strings green, operators amber) and the agent's description underneath.
 - Other permissions: the main argument in a monospaced box. All permission cards: In terminal / Deny / Approve.
 - Plan: the plan (headings bold, inline markdown) in a scrolling box up to 200 pt. In terminal / Keep planning / Approve.
-- Question: question text, options as full-width buttons with descriptions. A single single-choice question sends on click; otherwise select and press Send.
 
 ## Motion
 
@@ -87,7 +86,7 @@ Status marks: green spinner = working, pulsing coral dot = waiting, white check 
 - **Close:** after about 180 ms outside the panel plus 16 pt of slack.
 - Clicking a row jumps to that session's terminal.
 - Sounds: Ping for a new request or question, Glass when a session finishes. Can be turned off from the menu bar.
-- Haptics: a light tap on a Force Touch trackpad when you Approve, Deny, Keep planning or answer a question.
+- Haptics: a light tap on a Force Touch trackpad when you Approve, Deny, Keep planning.
 
 ## Token history
 

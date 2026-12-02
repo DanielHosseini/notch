@@ -57,9 +57,10 @@ if [ "$MODE" = "--check" ]; then
       n=$(jq --arg base "$BASE" --arg ev "$ev" "$JQ_OURS"' [(.hooks[$ev] // [])[] | select(ours)] | length' "$SETTINGS")
       [ "$n" -gt 0 ] || bad "no hook for $ev"
     done
-    held=$(jq --arg base "$BASE" "$JQ_OURS"' [(.hooks.PermissionRequest // [])[], (.hooks.PreToolUse // [])[] | select(ours) | select(.hooks[0].url | endswith("hold=1"))] | length' "$SETTINGS")
-    [ "$held" -ge 2 ] && ok "hooks wired (approvals and questions answerable from the notch)" \
-      || bad "approval/question hooks are old: run ./install.sh"
+    held=$(jq --arg base "$BASE" "$JQ_OURS"' [(.hooks.PermissionRequest // [])[] | select(ours) | select(.hooks[0].url | endswith("hold=1"))] | length' "$SETTINGS")
+    [ "$held" -ge 1 ] && ok "hooks wired (approvals answerable from the notch)" || bad "approval hook is old: run ./install.sh"
+    held_q=$(jq --arg base "$BASE" "$JQ_OURS"' [(.hooks.PreToolUse // [])[] | select(ours) | select(.hooks[0].url | endswith("hold=1"))] | length' "$SETTINGS")
+    [ "$held_q" = 0 ] || bad "old held question hook still present (questions wait in the notch): run ./install.sh"
     [ "$(jq --arg base "$BASE" "$JQ_OURS"' [(.hooks.Notification // [])[] | select(ours)] | length' "$SETTINGS")" = 0 ] \
       || bad "old Notification hook still present: run ./install.sh"
   else bad "no $SETTINGS"; fi
@@ -125,7 +126,7 @@ jq --arg base "$BASE" "$JQ_OURS"'
   | fast("SessionStart") | fast("SessionEnd") | fast("UserPromptSubmit")
   | fast("PostToolUse") | fast("PostToolUseFailure") | fast("Stop")
   | fast("SubagentStart") | fast("SubagentStop")
-  | fast("PreToolUse") | add("PreToolUse"; entry("AskUserQuestion"; "/event?hold=1"; 600))
+  | fast("PreToolUse")
   | clear("PermissionRequest") | add("PermissionRequest"; entry("*"; "/event?hold=1"; 600))
   | clear("Notification") | if .hooks.Notification == [] then del(.hooks.Notification) else . end
 ' "$SETTINGS" > "$SETTINGS.tmp" && mv "$SETTINGS.tmp" "$SETTINGS"

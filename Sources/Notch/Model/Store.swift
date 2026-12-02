@@ -88,19 +88,14 @@ final class Store: ObservableObject {
             s.phase = .working; s.waitingText = nil; s.unseen = false; s.activity = "Thinking…"
             s.turnStart = Date(); s.finishedAt = nil
         case "PreToolUse":
-            // AskUserQuestion arrives twice: on the fast "*" entry (ignored) and on its own
-            // `hold` entry, which keeps it open so it can be answered from the notch.
+            // AskUserQuestion: notify only. The question stays in the terminal (answered right away, so
+            // Claude Code shows it at once); its PostToolUse marks the row working again.
             if j["tool_name"] as? String == "AskUserQuestion" {
-                guard hold else { return reply("") }
-                let input = j["tool_input"] as? [String: Any] ?? [:]
-                let qs = input["questions"] as? [[String: Any]]
-                let q = String(((qs?.first?["question"] as? String) ?? "Has a question").prefix(200))
-                s.phase = .waiting; s.waitingText = q
+                guard !hold else { return reply("") } // the held copy from an install older than this
+                let qs = (j["tool_input"] as? [String: Any])?["questions"] as? [[String: Any]]
+                s.phase = .waiting
+                s.waitingText = String(((qs?.first?["question"] as? String) ?? "Has a question").prefix(200))
                 play("Ping")
-                if visible {
-                    answerNow = false
-                    approvals.append(Approval(session: sid, kind: .question, tool: "Question", summary: q, input: input, reply: reply))
-                }
             } else {
                 if !held { s.phase = .working; s.waitingText = nil }
                 s.activity = describe(j["tool_name"] as? String ?? "", j["tool_input"] as? [String: Any] ?? [:])
@@ -176,14 +171,6 @@ final class Store: ObservableObject {
             ? ["behavior": "allow", "updatedInput": a.input] // ExitPlanMode ignores an allow without it
             : ["behavior": "deny", "message": denyMessage]
         respond(a, ["hookSpecificOutput": ["hookEventName": "PermissionRequest", "decision": decision]])
-    }
-
-    // Answers an AskUserQuestion by pre-filling `answers` ({question text: chosen label}),
-    // the same shape Claude Code records when you answer in the terminal.
-    func answer(_ a: Approval, _ answers: [String: String]) {
-        var input = a.input
-        input["answers"] = answers
-        respond(a, ["hookSpecificOutput": ["hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": input]])
     }
 
     private func respond(_ a: Approval, _ out: [String: Any]) {
