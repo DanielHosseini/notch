@@ -16,6 +16,7 @@ final class App: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem!
     var iconState: (Mood, Bool)?
     var cancellable: Any?
+    var tokenPreload: Any?
     let agentPlist = NSHomeDirectory() + "/Library/LaunchAgents/dev.notch.plist"
 
     // Hover intent (track)
@@ -46,7 +47,12 @@ final class App: NSObject, NSApplicationDelegate {
         NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged]) { [weak self] e in self?.track(); return e }
 
         if env["NOTCH_OPEN"] != nil { store.hovering = true }
-        if env["NOTCH_TOKENS"] != nil { store.showTokens = true; tokens.refresh() } // dev: start on token history
+        if env["NOTCH_TOKENS"] != nil { store.showTokens = true } // dev: start on token history
+        // Preload token history: the first scan reads every transcript from the last 31 days (over
+        // 1 GB), so do it at launch, then catch up on new bytes each time the panel opens. The token
+        // view is then ready by the time its button is clicked.
+        tokens.refresh()
+        tokenPreload = store.$hovering.removeDuplicates().filter { $0 }.sink { [weak self] _ in self?.tokens.refresh() }
         if let out = env["NOTCH_SNAPSHOT"] { // dev: dump the window as PNG every second
             Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
                 guard let v = self?.panel.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
