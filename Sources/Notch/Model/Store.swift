@@ -59,7 +59,12 @@ final class Store: ObservableObject {
     func event(_ j: [String: Any], term: String?, prog: String?, hold: Bool, reply: @escaping (String) -> Void) {
         guard let sid = j["session_id"] as? String, let name = j["hook_event_name"] as? String else { return reply("") }
         let isNew = sessions[sid] == nil
-        cleared.remove(sid)
+        // A row cleared by hand comes back only when you prompt it or it needs you, not on the
+        // background events an idle session still sends (away summaries, subagents).
+        if cleared.contains(sid) {
+            guard name == "UserPromptSubmit" || name == "PermissionRequest" else { return reply("") }
+            cleared.remove(sid)
+        }
         var s = sessions[sid] ?? Session(id: sid)
         // Subagents share the session id: while a card is open their tool events must not
         // flip the row back to "working".
@@ -137,8 +142,13 @@ final class Store: ObservableObject {
     func status(_ j: [String: Any], term: String? = nil, prog: String? = nil) {
         // A session the notch never heard start (it was running before the app launched):
         // its statusline still refreshes, so pick it up here, as idle.
+        // Only if it did something in the last 10 minutes: after the app restarts (which forgets
+        // what was cleared) every idle session in every pane refreshes its statusline too.
         if let sid = j["session_id"] as? String, sessions[sid] == nil, !cleared.contains(sid),
-           let cwd = (j["workspace"] as? [String: Any])?["current_dir"] as? String ?? j["cwd"] as? String {
+           let cwd = (j["workspace"] as? [String: Any])?["current_dir"] as? String ?? j["cwd"] as? String,
+           let t = j["transcript_path"] as? String,
+           let mod = (try? FileManager.default.attributesOfItem(atPath: t))?[.modificationDate] as? Date,
+           mod > Date().addingTimeInterval(-600) {
             var s = Session(id: sid)
             s.cwd = cwd
             s.phase = .done
