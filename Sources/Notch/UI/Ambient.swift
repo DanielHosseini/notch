@@ -189,7 +189,7 @@ struct Marquee: NSViewRepresentable {
             }
             // Text that fits sits at the trailing edge, unfaded; only scrolling text fades out.
             strip.frame = CGRect(x: scrolls ? 0 : max(0, width - w - 2), y: 0, width: scrolls ? 2 * (w + gap) : w + 2, height: 14)
-            v.layer?.mask = scrolls ? fade(v.bounds) : nil
+            v.layer?.mask = scrolls ? fade(CGRect(x: 0, y: 0, width: width, height: 14)) : nil // not v.bounds: zero until SwiftUI lays it out, and a zero mask hides everything
             strip.removeAllAnimations()
         }
         if live, scrolls, strip.animation(forKey: "scroll") == nil {
