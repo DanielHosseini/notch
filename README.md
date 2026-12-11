@@ -11,7 +11,7 @@ Needs macOS 14+, Claude Code, the Xcode Command Line Tools and `jq`:
 ```sh
 xcode-select --install   # if you don't have Swift yet
 brew install jq
-git clone <this repo> && cd notch
+git clone https://github.com/DanielHosseini/notch.git && cd notch
 ./install.sh
 ```
 
