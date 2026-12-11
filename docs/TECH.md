@@ -140,7 +140,7 @@ docs/                         TECH.md (this), DESIGN.md
 `install.sh` is safe to re-run:
 
 1. Backs up `~/.claude/settings.json` to `settings.json.bak-notch-<timestamp>`, then rewrites our hook entries with `jq` (removing older Notch entries first). Other hooks are untouched.
-2. Adds the statusline forwarding line once (marked `# notch`).
+2. Adds the statusline forwarding line once (marked `# notch`). With no `statusLine` in settings at all, it first creates a minimal one (`~/.claude/statusline-notch.sh`, prints the folder name), which `--uninstall` removes again.
 3. Writes `~/Applications/Notch.app/Contents/Info.plist` (`LSUIElement`) and `~/Library/LaunchAgents/dev.notch.plist` (`RunAtLoad`, `KeepAlive` only on crash so Quit sticks).
 4. Runs `scripts/deploy.sh`: release build, `bootout` + kill any stray copy, move the new binary into place, ad-hoc sign, `bootstrap` (retried: `bootout` finishes asynchronously), then checks the running process is the bundle's binary.
 

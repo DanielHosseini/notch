@@ -12,6 +12,7 @@ SETTINGS=~/.claude/settings.json
 APP=~/Applications/Notch.app
 PLIST=~/Library/LaunchAgents/dev.notch.plist
 DATA=~/Library/Application\ Support/Notch
+OWN_SL=~/.claude/statusline-notch.sh
 MODE=${1:-install}
 
 command -v jq >/dev/null || { echo "install.sh needs jq (brew install jq)"; exit 1; }
@@ -99,6 +100,9 @@ if [ "$MODE" = "--uninstall" ]; then
     umask 022
   fi
   if SL=$(statusline_script); then sed -i '' '/# notch$/d' "$SL"; fi
+  if [ "$(jq -r '.statusLine.command // empty' "$SETTINGS" 2>/dev/null)" = "$OWN_SL" ]; then # the one we made
+    (umask 077; jq 'del(.statusLine)' "$SETTINGS" > "$SETTINGS.tmp") && mv "$SETTINGS.tmp" "$SETTINGS"; rm -f "$OWN_SL"
+  fi
   echo "Notch removed: hooks, statusline line, app, login item and saved sessions."
   echo "Your other settings are untouched (backup: $SETTINGS.bak-notch-*)."
   exit 0
@@ -134,6 +138,20 @@ umask 022
 
 # --- Statusline --------------------------------------------------------------
 # Forward the statusline JSON (context %, rate limits) to the app, in the background.
+# No statusline at all: give Claude Code a minimal one (shows the folder) so there's a script to wire.
+if [ -z "$(jq -r '.statusLine.command // empty' "$SETTINGS")" ]; then
+  cat > "$OWN_SL" <<'SH'
+#!/bin/bash
+# Minimal statusline made by Notch's install.sh (removed by --uninstall).
+input=$(cat)
+printf '%s' "$(basename "$PWD")"
+SH
+  chmod +x "$OWN_SL"
+  backup_settings
+  umask 077
+  jq --arg c "$OWN_SL" '.statusLine = {type: "command", command: $c}' "$SETTINGS" > "$SETTINGS.tmp" && mv "$SETTINGS.tmp" "$SETTINGS"
+  umask 022
+fi
 LINE='printf "%s" "$input" | curl -s -m 1 -H "Content-Type: application/json" -H "Expect:" -H "X-Term: $HC_TERMINAL_ID" -H "X-Prog: $TERM_PROGRAM" --data-binary @- '"$BASE"'/status >/dev/null 2>&1 &  # notch'
 if SL=$(statusline_script) && grep -q '^input=\$(cat)' "$SL"; then
   sed -i '' '/# notch$/d' "$SL" # replace an older version of the line
