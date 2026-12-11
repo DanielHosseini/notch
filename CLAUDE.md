@@ -40,6 +40,7 @@ curl -s localhost:47475/event -d '{"session_id":"a","hook_event_name":"UserPromp
 | `NOTCH_CLOSED` | Keep the panel closed and ignore the pointer (to check the closed notch, glow, marquee). |
 | `NOTCH_TOKENS` | Start on the token history view. |
 | `NOTCH_RANGE=1\|7\|30` | Token history range to start on. |
+| `NOTCH_PROJECTS=<path>` | Read token history from this transcripts folder instead of `~/.claude/projects` (fake data for screenshots). |
 | `NOTCH_OUTFIT=night\|cold\|rain\|hot\|mon…sun` | Dress Nib in that outfit regardless of time and weather. With no sessions, the empty state shows Nib at 64 pt. |
 | `NOTCH_SNAPSHOT=<path>` | Write the window to a PNG every second. Use this to check UI changes; screen capture is not available to agents. |
 

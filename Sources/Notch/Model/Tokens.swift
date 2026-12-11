@@ -42,7 +42,8 @@ final class Tokens: ObservableObject {
     }
 
     private func scan() {
-        let root = URL(fileURLWithPath: NSHomeDirectory() + "/.claude/projects")
+        // NOTCH_PROJECTS (dev): read transcripts from another folder, e.g. fake ones for screenshots.
+        let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["NOTCH_PROJECTS"] ?? NSHomeDirectory() + "/.claude/projects")
         let cutoff = Date().addingTimeInterval(-31 * 86400)
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

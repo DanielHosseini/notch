@@ -8,6 +8,10 @@ Hover the notch to open it. From there you can approve or deny tool requests, re
 
 ![Open: a Bash request to approve, the session list, and plan limits](docs/images/open.png)
 
+The chart button in the corner switches to token history: today, 7 or 30 days, with a heatmap and your busiest projects.
+
+![Token history: 30-day heatmap and tokens per project](docs/images/tokens.png)
+
 Works with Claude Code only, in any terminal. Clicking a row brings Ghostty, iTerm, Terminal, Warp or VS Code to the front (and focuses the exact pane in herdr). Macs without a notch get a small bar at the top of the screen instead.
 
 ## Install
