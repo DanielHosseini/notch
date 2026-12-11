@@ -1,6 +1,12 @@
 # Notch
 
-Shows your Claude Code sessions in the MacBook notch: which are working, which are done, which have a question waiting in the terminal. Hover the notch to open it. From there you can approve or deny tool requests, review plans, click a row to jump to its terminal, and see plan limits and token history.
+Shows your Claude Code sessions in the MacBook notch: which are working, which are done, which have a question waiting in the terminal.
+
+![Closed: two sessions working, one waiting for you](docs/images/closed.png)
+
+Hover the notch to open it. From there you can approve or deny tool requests, review plans, click a row to jump to its terminal, and see plan limits and token history.
+
+![Open: a Bash request to approve, the session list, and plan limits](docs/images/open.png)
 
 Works with Claude Code only, in any terminal. Clicking a row brings Ghostty, iTerm, Terminal, Warp or VS Code to the front (and focuses the exact pane in herdr). Macs without a notch get a small bar at the top of the screen instead.
 
@@ -58,3 +64,7 @@ git pull && ./install.sh   # update
 ```
 
 See [docs/TECH.md](docs/TECH.md) for how it works and [docs/DESIGN.md](docs/DESIGN.md) for the design.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

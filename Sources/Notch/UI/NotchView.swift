@@ -75,17 +75,17 @@ struct NotchView: View {
             HStack(spacing: 6) {
                 Spacer(minLength: 0)
                 if store.working > 0 {
-                    HStack(spacing: 4) { Spinner(size: 8); Text("\(store.working)") }
+                    HStack(spacing: 4) { Spinner(size: 8); Text("\(store.working)").fixedSize() }
                         .padding(.trailing, store.waitingName != nil || store.doneName != nil ? 4 : 0)
                 }
                 if let name = store.waitingName {
                     if !open { Marquee(text: "\(name) needs you").foregroundStyle(coral) }
-                    Text("\(store.waiting)").foregroundStyle(coral)
+                    Text("\(store.waiting)").fixedSize().foregroundStyle(coral)
                     PulseDot()
                 } else if let name = store.doneName {
                     // A finished turn waits for your reply: named in white, not coral (coral asks for a decision).
                     if !open { Marquee(text: "\(name) is done", color: .white) }
-                    if store.unseenCount > 1 { Text("\(store.unseenCount)") }
+                    if store.unseenCount > 1 { Text("\(store.unseenCount)").fixedSize() }
                     Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy))
                 }
             }
