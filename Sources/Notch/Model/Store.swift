@@ -68,6 +68,14 @@ final class Store: ObservableObject {
         var s = sessions[sid] ?? Session(id: sid)
         // Subagents share the session id: while a card is open their tool events must not
         // flip the row back to "working".
+        // Answered in the terminal: Claude Code may keep the hook open until its timeout, so a card
+        // whose tool then ran, or a turn that moved on, is stale. Drop it.
+        if name == "PostToolUse" || name == "PostToolUseFailure", let input = j["tool_input"] as? NSDictionary,
+           let a = approvals.first(where: { $0.session == sid && $0.tool == j["tool_name"] as? String && input.isEqual(to: $0.input) }) {
+            a.reply(""); drop(a.id, answered: true)
+        } else if name == "UserPromptSubmit" || name == "Stop" {
+            approvals.filter { $0.session == sid }.forEach(pass)
+        }
         let held = approvals.contains { $0.session == sid }
         if let c = j["cwd"] as? String, c != s.cwd {
             s.cwd = c
@@ -118,6 +126,8 @@ final class Store: ObservableObject {
         case "PermissionRequest":
             let tool = j["tool_name"] as? String ?? "?"
             let input = j["tool_input"] as? [String: Any] ?? [:]
+            // A question stays in the terminal (its PreToolUse already flagged the row): no card.
+            if tool == "AskUserQuestion" { return reply("") }
             let isPlan = tool == "ExitPlanMode"
             let summary = isPlan ? (input["plan"] as? String ?? "Plan ready")
                 : (input["command"] ?? input["file_path"] ?? input["url"] ?? input["pattern"]).map { "\($0)" }

@@ -48,7 +48,7 @@ Held connections are answered by a click:
 - Permission deny: same shape with `"behavior":"deny","message":"…"`.
 - "In terminal" / hidden notch / unknown: empty 200 body, meaning no decision, so Claude Code shows its own prompt.
 
-If the hook side hangs up first (timeout, answered in the terminal, session killed), the server notices the closed connection and drops the card. The row stays "waiting" until the next event, because the terminal is now the one asking. Only an answer from the notch flips it back to working.
+If the hook side hangs up first (timeout, answered in the terminal, session killed), the server notices the closed connection and drops the card. The row stays "waiting" until the next event, because the terminal is now the one asking. Only an answer from the notch flips it back to working. Claude Code doesn't always hang up when you answer in the terminal, so a card is also dropped when its tool then runs (a `PostToolUse` with the same tool and input) or the turn moves on (`Stop`, `UserPromptSubmit`). An `AskUserQuestion` PermissionRequest gets no card at all: it is answered at once, and the question stays in the terminal.
 
 `Notification` is not hooked: `idle_prompt` fires a minute after every turn and would mark idle sessions as "needs you".
 
